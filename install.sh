@@ -75,6 +75,23 @@ else
     echo "✓ Installed article-extractor skill"
 fi
 
+# Install x-twitter-source-packet skill
+if [ -d "$SKILLS_DIR/x-twitter-source-packet" ]; then
+    echo "⚠️  x-twitter-source-packet skill already exists"
+    read -p "   Overwrite? (y/n) " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        rm -rf "$SKILLS_DIR/x-twitter-source-packet"
+        cp -r "$SCRIPT_DIR/x-twitter-source-packet" "$SKILLS_DIR/"
+        echo "   ✓ Updated x-twitter-source-packet skill"
+    else
+        echo "   ⏭️  Skipped x-twitter-source-packet skill"
+    fi
+else
+    cp -r "$SCRIPT_DIR/x-twitter-source-packet" "$SKILLS_DIR/"
+    echo "✓ Installed x-twitter-source-packet skill"
+fi
+
 # Install ship-learn-next skill
 if [ -d "$SKILLS_DIR/ship-learn-next" ]; then
     echo "⚠️  ship-learn-next skill already exists"
@@ -153,6 +170,7 @@ echo "📚 Available skills:"
 echo "  - learn-this: 🌟 Unified workflow (extract + plan)"
 echo "  - youtube-transcript: Download YouTube transcripts"
 echo "  - article-extractor: Extract clean article content"
+echo "  - x-twitter-source-packet: Collect public X/Twitter source packets"
 echo "  - ship-learn-next: Turn content into action plans"
 echo "  - scrum-sage: AI Scrum Master & agile coaching"
 echo "  - session-log: Weekly session logging & journaling"

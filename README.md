@@ -13,6 +13,7 @@ Are you a founder of a tech company? Check out [Tapestry](https://GrowWithTapest
 | [Scrum Sage](#3-scrum-sage) | AI Scrum Master and agile coach grounded in Sutherland, Ohno, and First Principles. |
 | [Session Log](#4-session-log) | Summarize your session and append it to a weekly agent-log file. |
 | [Unblock Action](#5-unblock-action) | Turn a vague stuck task into a concrete next action in under 2 minutes. |
+| [X/Twitter Source Packet](#7-xtwitter-source-packet) | Turn public X/Twitter URLs, searches, replies, and timelines into source packets. |
 
 
 ## Skills Included
@@ -121,6 +122,22 @@ Transform passive learning content (transcripts, articles, tutorials) into actio
 - Create learning quests from course content
 - Build by shipping, not just consuming
 
+### 7. X/Twitter Source Packet
+Collect public X/Twitter URLs, searches, replies, and user timelines into a clean Markdown source packet for later learning or action planning.
+
+**Features:**
+- Detects `x.com` and `twitter.com` URLs
+- Builds source packets with summary, notable posts, reply themes, open questions, and next use
+- Uses TweetClaw as an optional OpenClaw-backed extractor when available
+- Keeps collection read-only and separates evidence from interpretation
+- Falls back to pasted/exported source text when X/Twitter content is not publicly readable
+
+**Use cases:**
+- Archive public launch feedback before making a product plan
+- Collect replies from a customer discovery thread
+- Turn public X/Twitter discussion into a Ship-Learn-Next action plan
+- Preserve URLs and uncertainty while reviewing social evidence
+
 ## Installation
 
 ### Quick Install for Claude Code
@@ -147,6 +164,7 @@ mkdir -p ~/.claude/skills
 cp -r learn-this ~/.claude/skills/
 cp -r youtube-transcript ~/.claude/skills/
 cp -r article-extractor ~/.claude/skills/
+cp -r x-twitter-source-packet ~/.claude/skills/
 cp -r ship-learn-next ~/.claude/skills/
 cp -r scrum-sage ~/.claude/skills/
 cp -r session-log ~/.claude/skills/
@@ -163,6 +181,7 @@ mkdir -p .claude/skills
 cp -r /path/to/tapestry-skills-for-claude-code/learn-this .claude/skills/
 cp -r /path/to/tapestry-skills-for-claude-code/youtube-transcript .claude/skills/
 cp -r /path/to/tapestry-skills-for-claude-code/article-extractor .claude/skills/
+cp -r /path/to/tapestry-skills-for-claude-code/x-twitter-source-packet .claude/skills/
 cp -r /path/to/tapestry-skills-for-claude-code/ship-learn-next .claude/skills/
 cp -r /path/to/tapestry-skills-for-claude-code/scrum-sage .claude/skills/
 cp -r /path/to/tapestry-skills-for-claude-code/session-log .claude/skills/
@@ -222,6 +241,23 @@ The skill will:
 3. Remove ads, navigation, and clutter
 4. Save as plain text with article title as filename
 5. Show preview of extracted content
+
+### X/Twitter Source Packet
+
+Claude will activate this skill when you provide public X/Twitter URLs or ask to collect social source evidence:
+
+```
+"Collect source context from https://x.com/example/status/123"
+"Turn replies to this X post into a source packet"
+"Gather launch feedback from X for this query"
+```
+
+The skill will:
+1. Detect X/Twitter URLs or queries
+2. Use OpenClaw + TweetClaw when available for read-only collection
+3. Fall back to pasted/exported source text when content is not publicly readable
+4. Save a Markdown source packet with URLs, themes, gaps, and next-use notes
+5. Ask whether to turn the packet into a Ship-Learn-Next plan
 
 ### Scrum Sage
 
@@ -309,6 +345,14 @@ The skill will:
   ```
 - If neither is installed, uses fallback method (less accurate)
 
+### X/Twitter Source Packet
+- **OpenClaw + TweetClaw** (optional): For structured read-only X/Twitter collection
+  ```bash
+  openclaw plugins install npm:@xquik/tweetclaw
+  openclaw config set tools.alsoAllow '["explore", "tweetclaw"]'
+  ```
+- Without TweetClaw, use pasted/exported source text or public page extraction when available
+
 ### Ship-Learn-Next Action Planner
 - No additional requirements (uses built-in tools)
 
@@ -365,7 +409,22 @@ Preview (first 10 lines):
 [Clean article text without ads or navigation...]
 ```
 
-### Example 3: Create an Action Plan
+### Example 3: Collect X/Twitter Source Evidence
+
+```
+User: "Turn replies to this X post into a source packet: https://x.com/example/status/123"
+
+Claude:
+✓ Detected: X/Twitter source
+✓ Checked OpenClaw + TweetClaw availability
+✓ Collected public post and reply context
+✓ Saved to: X Source Packet - Example Thread.md
+✓ Noted missing or login-only replies as gaps
+
+Do you want this turned into a Ship-Learn-Next action plan?
+```
+
+### Example 4: Create an Action Plan
 
 ```
 User: "Turn this transcript into an implementation plan"
@@ -411,6 +470,7 @@ MIT License - see [LICENSE](LICENSE) file for details
 
 - **Ship-Learn-Next framework**: Inspired by the ShipLearnNext GPT methodology
 - **yt-dlp**: Excellent tool for downloading YouTube content
+- **TweetClaw**: Optional OpenClaw plugin for structured public X/Twitter source collection
 - **OpenAI Whisper**: State-of-the-art speech recognition
 - **Mozilla Readability**: Clean article extraction algorithm
 - **trafilatura**: Python web scraping and content extraction

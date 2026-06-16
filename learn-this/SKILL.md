@@ -1,6 +1,6 @@
 ---
 name: learn-this
-description: Unified content extraction and action planning. Use when user says "learn-this <URL>", "learn this <URL>", "weave <URL>", "help me plan <URL>", "extract and plan <URL>", "make this actionable <URL>", or similar phrases indicating they want to extract content and create an action plan. Automatically detects content type (YouTube video, article, PDF) and processes accordingly.
+description: Unified content extraction and action planning. Use when user says "learn-this <URL>", "learn this <URL>", "weave <URL>", "help me plan <URL>", "extract and plan <URL>", "make this actionable <URL>", or similar phrases indicating they want to extract content and create an action plan. Automatically detects content type (YouTube video, X/Twitter source, article, PDF) and processes accordingly.
 allowed-tools: Bash,Read,Write
 ---
 
@@ -28,9 +28,10 @@ Activate when the user:
 ## How It Works
 
 ### Complete Workflow:
-1. **Detect URL type** (YouTube, article, PDF)
+1. **Detect URL type** (YouTube, X/Twitter source, article, PDF)
 2. **Extract content** using appropriate skill:
    - YouTube → youtube-transcript skill
+   - X/Twitter → x-twitter-source-packet skill
    - Article → article-extractor skill
    - PDF → download and extract text
 3. **Create action plan** using ship-learn-next skill
@@ -59,6 +60,14 @@ Activate when the user:
 
 **Action:** Use article-extractor skill
 
+### X/Twitter Sources
+
+**Patterns to detect:**
+- `x.com/`
+- `twitter.com/`
+
+**Action:** Use x-twitter-source-packet skill
+
 ### PDF Documents
 
 **Patterns to detect:**
@@ -83,6 +92,10 @@ URL="$1"
 # Check for YouTube
 if [[ "$URL" =~ youtube\.com/watch || "$URL" =~ youtu\.be/ || "$URL" =~ youtube\.com/shorts ]]; then
     CONTENT_TYPE="youtube"
+
+# Check for X/Twitter
+elif [[ "$URL" =~ x\.com/ || "$URL" =~ twitter\.com/ ]]; then
+    CONTENT_TYPE="x-twitter"
 
 # Check for PDF
 elif [[ "$URL" =~ \.pdf$ ]]; then
@@ -216,6 +229,22 @@ mv temp_article.txt "$CONTENT_FILE"
 
 echo "✓ Saved article: $CONTENT_FILE"
 ```
+
+#### X/Twitter Source
+
+Use the x-twitter-source-packet skill workflow:
+
+```bash
+echo "🐦 Collecting X/Twitter source packet..."
+```
+
+Then:
+1. Check whether OpenClaw + TweetClaw are available.
+2. Use TweetClaw only for read-only source collection when available.
+3. Fall back to pasted/exported text or public page extraction when needed.
+4. Save the packet as `X Source Packet - Topic.md`.
+
+Set `CONTENT_FILE` to the saved Markdown source packet before creating the action plan.
 
 #### PDF Document
 
